@@ -1,0 +1,10 @@
+version: '2.2'
+services:
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    command: ${NGROK_CMD}
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTH_TOKEN}
+    ports:
+      - 0.0.0.0:4040:4040

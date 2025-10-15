@@ -1,0 +1,35 @@
+services:
+  math:
+    build:
+      context: .
+      dockerfile: Dockerfile-mcp
+    image: mcp-math:latest
+    working_dir: /app
+    volumes:
+      - ./:/app
+    ports:
+      - "3000:3000"
+    command: ["uv", "run", "mcp_math.py"]
+
+  inspector:
+    depends_on:
+      - math
+    build:
+      context: .
+      dockerfile: Dockerfile-inspector
+    image: mcp-inspector:latest
+    working_dir: /app
+    volumes:
+      - ./:/app
+    tty: true
+    ports:
+      - "6274:6274"   # MCP Inspector UI
+      - "6277:6277"   # MCP Inspector Proxy
+
+    environment:
+      HOST: 0.0.0.0
+      CLIENT_PORT: "6274"
+      SERVER_PORT: "6277"
+      MCP_AUTO_OPEN_ENABLED: "false"
+
+    command: ["npx", "@modelcontextprotocol/inspector"]
